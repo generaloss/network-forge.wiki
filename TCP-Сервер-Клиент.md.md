@@ -84,10 +84,10 @@ static TCPConnection create(Class<?> connectionClass, SocketChannel channel, Sel
 
 Реализации:
 
-| TCPConnectionType | Описание                                                                                                             | Класс                                                                                                                                             |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **NATIVE**        | Не добавляются дополнительные данные. <br>Сообщение может быть прочитано по частям.                                  | [NativeTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/NativeTCPConnection.java) |
-| **PACKET**        | Полностью читает данные отправленные другой стороной.<br>При отправке добавляется размер данных для цельного чтения. | [PacketTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/PacketTCPConnection.java) |
+| Класс                                                                                                                                             | TCPConnectionType | Описание                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [NativeTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/NativeTCPConnection.java) | **NATIVE**        | Не добавляются дополнительные данные. <br>Сообщение может быть прочитано по частям.                                  |
+| [PacketTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/PacketTCPConnection.java) | **PACKET**        | Полностью читает данные отправленные другой стороной.<br>При отправке добавляется размер данных для цельного чтения. |
 
 В новых объектах TCPServer и TCPClient по умолчанию установлен тип соединения **PACKET**.
 
