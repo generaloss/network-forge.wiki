@@ -1,8 +1,6 @@
 # Обзор
 
-Пакет jpize.net.tcp содержит классы, которые упростят проектирование и написание TCP сервера и клиента. 
-
-Обе стороны работают в _**неблокирующем режиме**_.
+Клиент и сервер работают в _**неблокирующем режиме**_.
 
 
 
@@ -43,7 +41,7 @@ server.close();
 ---
 # TCPConnection
 
-Абстрактный класс [TCPConnection](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPConnection.java) содержит следующие методы:
+Абстрактный класс [TCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnection.java) содержит следующие методы:
 
 ``` java
 SocketChannel channel()
@@ -87,29 +85,29 @@ static TCPConnection create(Class<?> connectionClass, SocketChannel channel, Sel
 
 | Класс                                                                                                                                  | TCPConnectionType | Описание                                                   |
 |----------------------------------------------------------------------------------------------------------------------------------------|-------------------|------------------------------------------------------------|
-| [NativeTCPConnection](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/NativeTCPConnection.java) | NATIVE            | Реализует стандартный механизм отправки и получения данных |
-| [PacketTCPConnection](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/PacketTCPConnection.java) | PACKET            | Гарантированно читает весь массив отправленных байтов      | 
+| [NativeTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/NativeTCPConnection.java) | NATIVE            | Реализует стандартный механизм отправки и получения данных |
+| [PacketTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/PacketTCPConnection.java) | PACKET            | Гарантированно читает весь массив отправленных байтов      | 
 
 По умолчанию установлен тип соединения PACKET.
 
 ---
 # Интерфейсы
 
-Интерфейс [TCPListener](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPListener.java):
+Интерфейс [TCPListener](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPListener.java):
 ``` java
 void receive(TCPConnection sender, byte[] bytes)
 ```
 Служит для обработки полученных данных.
 
 ---
-Интерфейс [TCPListenerStream](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPListenerStream.java):
+Интерфейс [TCPListenerStream](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPListenerStream.java):
 ``` java
 void receive(TCPConnection sender, ExtDataInputStream stream)
 ```
-Предоставляет [ExtDataInputStream](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/io/ExtDataInputStream.java) вместо массива для более удобного считывания данных.
+Предоставляет [ExtDataInputStream](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/io/ExtDataInputStream.java) вместо массива для более удобного считывания данных.
 
 ---
-Интерфейс [TCPCloseable](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPCloseable.java):
+Интерфейс [TCPCloseable](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPCloseable.java):
 ``` java
 void close(TCPConnection connection, String message)
 ```
@@ -117,7 +115,7 @@ void close(TCPConnection connection, String message)
 ---
 # TCPClient
 
-Класс [TCPClient](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPClient.java) содержит следующие методы:
+Класс [TCPClient](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPClient.java) содержит следующие методы:
 
 ``` java
 TCPConnection connection()
@@ -156,7 +154,7 @@ boolean send(NetPacket<?> packet)
 ---
 # TCPServer
 
-Класс [TCPServer](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPServer.java) содержит следующие методы:
+Класс [TCPServer](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPServer.java) содержит следующие методы:
 
 ``` java
 TCPServer setConnectionType(Class<?> tcpConnectionClass)
@@ -192,7 +190,7 @@ boolean broadcast(TCPConnection except, NetPacket<?> packet)
 ---
 # TCPSocketOptions
 
-Класс [TCPSocketOptions](https://github.com/generaloss/jpize-utils/tree/master/src/main/java/jpize/util/net/tcp/TCPSocketOptions.java) содержит следующие методы:
+Класс [TCPSocketOptions](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPSocketOptions.java) содержит следующие методы:
 
 ``` java
 Socket socket()
