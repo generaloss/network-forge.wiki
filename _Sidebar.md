@@ -1,12 +1,12 @@
 ### English
 
-* [TCP Server & Client](TCP-Server-Client.md)
+* [TCP Server & Client](TCP-server-&-client.md)
 * [Packets](TCP-Packets.md)
-* [UDP Server & Client](UDP-Server-Client.md)
+* [UDP Server & Client](UDP-server-&-client.md)
 
 ---
 ### Русский
 
-* [TCP Сервер и Клиент](TCP-Сервер-Клиент.md)
+* [TCP Сервер и Клиент](TCP-сервер-и-клиент.md)
 * [Пакеты](TCP-Пакеты.md)
-* [UDP Сервер и Клиент](UDP-Сервер-Клиент.md)
+* [UDP Сервер и Клиент](UDP-сервер-и-клиент.md)
