@@ -10,7 +10,7 @@ TCPServer server = new TCPServer();
 server.setOnConnect((connection) -> System.out.println("[Server] New connection"));
 server.setOnDisconnect((connection, message) -> System.out.println("[Server] Lost connection: " + message));
 server.setOnReceive((sender, bytes) -> {
-    // 2) получаем 'ping' и сразу отправляем 'pong'
+    // 2) получаем «ping» и сразу отправляем «pong»
     System.out.println("[Server] Received '" + new String(bytes) + "'");
     sender.send("pong".getBytes());
 });
@@ -21,13 +21,13 @@ TCPClient client = new TCPClient();
 client.setOnConnect((connection) -> System.out.println("[Сlient] Connected"));
 client.setOnDisconnect((connection, message) -> System.out.println("[Сlient] Disconnected: " + message));
 client.setOnReceive((sender, bytes) -> {
-    // 3) принимаем 'pong' и закрываем соединение
+    // 3) принимаем «pong» и закрываем соединение
     System.out.println("[Client] Received '" + new String(bytes) + "'");
     client.disconnect();
 });
 client.connect("localhost", 65000);
 
-// 1) отправляем сообщение 'ping' 
+// 1) отправляем сообщение «ping» 
 client.send("ping".getBytes());
 
 // ждем отключения клиента
