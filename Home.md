@@ -1,12 +1,17 @@
+
 ### English
 
-* [TCP Server & Client](TCP-Server-&-Client.md)
+[Home page](Home.md)
+
+* [TCP server & client](TCP-server-&-client.md)
 * [Packets](TCP-Packets.md)
-* [UDP Server & Client](UDP-Server-&-Client.md)
+* [UDP server & client](UDP-server-&-client.md)
 
 ---
 ### Русский
 
-* [TCP Сервер и Клиент](TCP-Сервер-и-Клиент.md)
+[Стартовая страница](Home.md)
+
+* [TCP сервер и клиент](TCP-сервер-и-клиент.md)
 * [Пакеты](TCP-Пакеты.md)
-* [UDP Сервер и Клиент](UDP-Сервер-и-Клиент.md)
+* [UDP сервер и клиент](UDP-сервер-и-клиент.md)
