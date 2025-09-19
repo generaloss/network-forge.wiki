@@ -61,7 +61,7 @@ void encryptInput(Cipher decryptCipher)
 void encrypt(Cipher encryptCipher, Cipher decryptCipher)
 
 boolean send(byte[] bytes)
-boolean send(BinaryStreamWriter streamWriter) // if the ResourceFlow library is installed
+boolean send(BinaryStreamWriter streamWriter)
 boolean send(NetPacket<?> packet)
 
 int getSendQueueSize()
@@ -101,7 +101,6 @@ void receive(TCPConnection sender, byte[] bytes)
 Called to process the received data.
 
 ---
-*If the ResourceFlow library is installed.*
 The [TCPReceiverStream](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPReceiverStream.java) interface:
 ``` java
 void receive(TCPConnection sender, BinaryInputStream stream)
@@ -136,7 +135,7 @@ TCPClient setConnectionType(TCPConnectionType connectionType)
 TCPClient setOnConnect(Consumer<TCPConnection> onConnect)
 TCPClient setOnDisconnect(TCPCloseable onDisconnect)
 TCPClient setOnReceive(TCPReceiver onReceive)
-TCPClient setOnReceiveStream(TCPReceiverStream onReceive) // if the ResourceFlow library is installed
+TCPClient setOnReceiveStream(TCPReceiverStream onReceive)
 TCPClient setOnError(TCPErrorHandler onError)
 
 TCPClient connect(SocketAddress socketAddress, long timeoutMillis)
@@ -154,7 +153,7 @@ TCPClient encryptInput(Cipher decryptCipher)
 TCPClient encrypt(Cipher encryptCipher, Cipher decryptCipher)
 
 boolean send(byte[] bytes)
-boolean send(BinaryStreamWriter streamWriter) // if the ResourceFlow library is installed
+boolean send(BinaryStreamWriter streamWriter)
 boolean send(NetPacket<?> packet)
 ```
 
@@ -170,7 +169,7 @@ TCPServer setConnectionType(TCPConnectionType connectionType)
 TCPServer setOnConnect(Consumer<TCPConnection> onConnect)
 TCPServer setOnDisconnect(TCPCloseable onDisconnect)
 TCPServer setOnReceive(TCPReceiver onReceive)
-TCPServer setOnReceiveStream(TCPReceiverStream onReceive) // if the ResourceFlow library is installed
+TCPServer setOnReceiveStream(TCPReceiverStream onReceive)
 TCPServer setOnError(TCPErrorHandler onError)
 
 TCPServer run(InetAddress address, int... ports)
@@ -188,8 +187,8 @@ boolean broadcast(byte[] bytes)
 boolean broadcast(TCPConnection except, byte[] bytes)
 boolean broadcast(NetPacket<?> packet)
 boolean broadcast(TCPConnection except, NetPacket<?> packet)
-boolean broadcast(DataStreamWriter streamWriter) // if the ResourceFlow library is installed
-boolean broadcast(TCPConnection except, DataStreamWriter streamWriter) // if the ResourceFlow library is installed
+boolean broadcast(DataStreamWriter streamWriter)
+boolean broadcast(TCPConnection except, DataStreamWriter streamWriter)
 ```
 
 ---
