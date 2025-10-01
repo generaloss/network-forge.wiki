@@ -40,7 +40,7 @@ server.close();
 ```
 
 ---
-##  `TCPConnection`
+# `TCPConnection`
 
 Абстрактный класс [`TCPConnection`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnection.java) инкапсулирует низкоуровневое соединение и предоставляет API для работы с ним:
 ``` java
@@ -77,7 +77,7 @@ static TCPConnectionFactory getFactory(Class<?> connectionClass)
 static TCPConnectionFactory getFactory(TCPConnectionType connectionType)
 ```
 
-#### Реализации `TCPConnection`
+## Реализации `TCPConnection`
 
 | Класс                                                                                                                                               | TCPConnectionType | Описание                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -87,7 +87,7 @@ static TCPConnectionFactory getFactory(TCPConnectionType connectionType)
 По умолчанию и TCPServer, и TCPClient используют тип **PACKET**.
 
 ---
-##### [`TCPConnectionFactory`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnectionFactory.java)
+### [`TCPConnectionFactory`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnectionFactory.java)
 
 Интерфейс для создания соединений:
 ``` java
@@ -99,38 +99,38 @@ TCPConnection create(
 ```
 
 ---
-## Listener-Интерфейсы
+# Listener-Интерфейсы
 Используются для обработки событий соединения.
 
-##### [`TCPReceiver`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPReceiver.java)
+## [`TCPReceiver`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPReceiver.java)
 ``` java
 void receive(TCPConnection connection, byte[] byteArray)
 ```
 Получает данные в виде массива байтов.
 
 ---
-##### [`TCPReceiverStream`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPReceiverStream.java)
+## [`TCPReceiverStream`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPReceiverStream.java)
 ``` java
 void receive(TCPConnection connection, BinaryInputStream inStream)
 ```
 Предоставляет поток [BinaryInputStream](https://github.com/generaloss/resource-flow/tree/master/src/main/java/generaloss/resourceflow/stream/BinaryInputStream.java) для чтения (из библиотеки [Resource-Flow](https://github.com/generaloss/resource-flow.git)).
 
 ---
-##### [`TCPCloseable`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPCloseable.java)
+## [`TCPCloseable`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPCloseable.java)
 ``` java
 void close(TCPConnection connection, TCPCloseReason reason, Exception e)
 ```
 Вызывается при закрытии соединения.
 
 ---
-##### [`TCPErrorHandler`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorHandler.java)
+## [`TCPErrorHandler`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorHandler.java)
 ``` java
 void error(TCPConnection connection, TCPErrorSource source, Throwable throwable)
 ```
 Обрабатывает ошибки в пользовательских коллбеках.
 
 ---
-##### [`TCPCloseReason`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPCloseReason.java)
+## [`TCPCloseReason`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPCloseReason.java)
 Перечисление с причинами закрытия соединения:
 
 | Значение                   | Сообщение                           | Исключение |
@@ -144,7 +144,7 @@ void error(TCPConnection connection, TCPErrorSource source, Throwable throwable)
 | INTERNAL_ERROR             | Internal error occurred             |     +      |
 
 ---
-##### [`TCPErrorSource`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorSource.java)
+## [`TCPErrorSource`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorSource.java)
 Перечисление с источниками пользовательских ошибок:
 
 | Значения             |
@@ -155,7 +155,7 @@ void error(TCPConnection connection, TCPErrorSource source, Throwable throwable)
 | ERROR_CALLBACK       |
 
 ---
-## `TCPClient`
+# `TCPClient`
 
 Класс [`TCPClient`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPClient.java) - для инициации подключения:
 ``` java
@@ -248,7 +248,7 @@ int broadcast(TCPConnection except, NetPacket<?> packet)
 ```
 
 ---
-## [`CipherPair`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/CipherPair.java)
+# [`CipherPair`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/CipherPair.java)
 
 Обертка над двумя `Cipher` для шифрования/дешифрования:
 ``` java
@@ -269,11 +269,10 @@ int getEncryptedSize(int inputSize)
 int getDecryptedSize(int inputSize)
 ```
 
-
 ---
-## Опции соединений
+# Опции соединений
 
-#### [`TCPConnectionOptionsHolder`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/TCPConnectionOptionsHolder.java)
+## [`TCPConnectionOptionsHolder`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/TCPConnectionOptionsHolder.java)
 
 Хранит конфигурацию TCP-соединений, применяется при создании нового соединения. 
 Поля, с значениями `null` игнорируются.
@@ -305,7 +304,7 @@ String toString()
 Наследует [`SocketOptionsHolder`](#SocketOptionsHolder).
 
 ---
-#### [`SocketOptionsHolder`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/SocketOptionsHolder.java)
+## [`SocketOptionsHolder`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/SocketOptionsHolder.java)
 
 Содержит настройки уровня `Socket`:
 ``` java
@@ -361,7 +360,7 @@ String toString()
 ```
 
 ---
-#### [`TCPConnectionOptions`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/TCPConnectionOptions.java)
+## [`TCPConnectionOptions`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/TCPConnectionOptions.java)
 
 Рабочие (примененные) настройки соединения.
 ``` java
@@ -385,7 +384,7 @@ String toString()
 Наследует [`SocketOptions`](#SocketOptions).
 
 ---
-#### [`SocketOptions`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/SocketOptions.java)
+## [`SocketOptions`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/SocketOptions.java)
 
 Рабочие настройки для `Socket`:
 ``` java
