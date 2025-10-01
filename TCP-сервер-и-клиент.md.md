@@ -83,6 +83,7 @@ static TCPConnectionFactory getFactory(TCPConnectionType connectionType)
 | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | [`PacketTCPConnection`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/PacketTCPConnection.java) | **PACKET**        | Читает данные целиком; при отправке добавляется размер пакета.                                                                  |
 | [`StreamTCPConnection`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/StreamTCPConnection.java) | **STREAM**        | Сообщение может быть прочитано по частям; данные идут напрямую.<br>Подходит для протоколов со своим фреймингом (например, HTTP) |
+
 Также возможны пользовательские реализации этого класса.
 По умолчанию и TCPServer, и TCPClient используют тип **PACKET**.
 
