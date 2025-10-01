@@ -1,227 +1,438 @@
 
 # Пример
-1) Клиент отсылает сообщение «*ping*» серверу.
-2) Сервер получает «*ping*» и отсылает «*pong*» клиенту.
-3) Клиент получает «*pong*» и закрывает соединение.
+
+Что делает следующий код:
+1) клиент отсылает сообщение «*ping*» серверу;
+2) сервер получает «*ping*» и отсылает «*pong*» клиенту;
+3) клиент получает «*pong*» и закрывает соединение.
 
 ``` java
 // создаем сервер
-TCPServer server = new TCPServer();
-server.setOnConnect((connection) -> System.out.println("[Server] New connection"));
-server.setOnDisconnect((connection, message) -> System.out.println("[Server] Lost connection: " + message));
-server.setOnReceive((sender, bytes) -> {
-    // 2) получаем «ping» и сразу отправляем «pong»
-    System.out.println("[Server] Received '" + new String(bytes) + "'");
-    sender.send("pong".getBytes());
-});
-server.run(65000);
-
-// создаем клиент
-TCPClient client = new TCPClient();
-client.setOnConnect((connection) -> System.out.println("[Сlient] Connected"));
-client.setOnDisconnect((connection, message) -> System.out.println("[Сlient] Disconnected: " + message));
-client.setOnReceive((sender, bytes) -> {
-    // 3) принимаем «pong» и закрываем соединение
-    System.out.println("[Client] Received '" + new String(bytes) + "'");
-    client.disconnect();
-});
-client.connect("localhost", 65000);
-
-// 1) отправляем сообщение «ping» 
-client.send("ping".getBytes());
-
-// ждем отключения клиента
-while(!client.isClosed())
-	Thread.onSpinWait();
-
+TCPServer server = new TCPServer()  
+    .setOnConnect((connection) -> System.out.println("[Server] New connection"))  
+    .setOnDisconnect((connection, reason, e) -> System.out.println("[Server] Lost connection: " + reason))  
+    .setOnReceive((sender, bytes) -> {  
+        // 2) получаем «ping» и сразу отправляем «pong»  
+        System.out.println("[Server] Received '" + new String(bytes) + "'");  
+        sender.send("pong");  
+    });  
+server.run(65000);  
+  
+// создаем клиент  
+TCPClient client = new TCPClient()  
+    .setOnConnect((connection) -> System.out.println("[Сlient] Connected"))  
+    .setOnDisconnect((connection, reason, e) -> System.out.println("[Сlient] Disconnected: " + reason))  
+    .setOnReceive((connection, bytes) -> {  
+        // 3) принимаем «pong» и закрываем соединение  
+        System.out.println("[Client] Received '" + new String(bytes) + "'");  
+        connection.close();  
+    });  
+client.connect("localhost", 65000);  
+  
+// 1) отправляем сообщение «ping»  
+client.send("ping");  
+  
+// ждем отключения клиента  
+while(!client.isClosed())  
+    Thread.onSpinWait();  
+  
 server.close();
 ```
 
 ---
-# TCPConnection
+##  `TCPConnection`
 
-Абстрактный класс [TCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnection.java) содержит следующие методы:
-
+Абстрактный класс [`TCPConnection`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnection.java) инкапсулирует низкоуровневое соединение и предоставляет API для работы с ним:
 ``` java
 SocketChannel channel()
 Socket socket()
 SelectionKey selectionKey()
-TCPSocketOptions options()
+TCPConnectionOptions options()
+CipherPair ciphers()
 
-String toString() // то же, что и getName()
+<O> O attachment()
+void attach(Object attachment) // ассоциирование с пользовательским объектом
+
 String getName()
 void setName(String name)
-
-// ассоциирование с пользовательским объектом
-<O> O attachment()
-void attach(Object attachment)
-
-void encryptOutput(Cipher encryptCipher)
-void encryptInput(Cipher decryptCipher)
-void encrypt(Cipher encryptCipher, Cipher decryptCipher)
-
-boolean send(byte[] bytes)
-boolean send(BinaryStreamWriter streamWriter)
-boolean send(NetPacket<?> packet)
-
-int getSendQueueSize()
-
-void close()
-boolean isConnected()
-boolean isClosed()
+String toString() // возвращает то же, что и getName()
 
 int getPort()
 int getLocalPort()
 InetAddress getAddress()
 InetAddress getLocalAddress()
 
+boolean isConnected()
+boolean isClosed()
+void close()
 
-static void registerFactory(Class<?> connectionClass, Factory factory)
-static Factory getFactory(Class<?> connectionClass)
-static Factory getFactory(TCPConnectionType connectionType)
-static TCPConnection create(Class<?> connectionClass, SocketChannel channel, SelectionKey selectionKey, TCPOptions options, TCPCloseable onClose)
+boolean send(byte[] byteArray)
+boolean send(ByteBuffer buffer)
+boolean send(String string)
+boolean send(BinaryStreamWriter streamWriter)
+boolean send(NetPacket<?> packet)
+
+static void registerFactory(Class<?> connectionClass, TCPConnectionFactory factory)
+static TCPConnectionFactory getFactory(Class<?> connectionClass)
+static TCPConnectionFactory getFactory(TCPConnectionType connectionType)
 ```
 
-Реализации:
+#### Реализации `TCPConnection`
 
-| Класс                                                                                                                                             | TCPConnectionType | Описание                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [NativeTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/NativeTCPConnection.java) | **NATIVE**        | Не добавляются дополнительные данные. <br>Сообщение может быть прочитано по частям.                                  |
-| [PacketTCPConnection](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/PacketTCPConnection.java) | **PACKET**        | Полностью читает данные отправленные другой стороной.<br>При отправке добавляется размер данных для цельного чтения. |
-
-В новых объектах TCPServer и TCPClient по умолчанию установлен тип соединения **PACKET**.
-
----
-# Интерфейсы
-
-Интерфейс [TCPReceiver](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPReceiver.java):
-``` java
-void receive(TCPConnection sender, byte[] bytes)
-```
-Вызывается для обработки полученных данных.
+| Класс                                                                                                                                               | TCPConnectionType | Описание                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [`PacketTCPConnection`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/PacketTCPConnection.java) | **PACKET**        | Читает данные целиком; при отправке добавляется размер пакета.                                                                  |
+| [`StreamTCPConnection`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/StreamTCPConnection.java) | **STREAM**        | Сообщение может быть прочитано по частям; данные идут напрямую.<br>Подходит для протоколов со своим фреймингом (например, HTTP) |
+Также возможны пользовательские реализации этого класса.
+По умолчанию и TCPServer, и TCPClient используют тип **PACKET**.
 
 ---
-Интерфейс [TCPReceiverStream](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPReceiverStream.java):
-``` java
-void receive(TCPConnection sender, BinaryInputStream stream)
-```
-Предоставляет [BinaryInputStream](https://github.com/generaloss/resource-flow/tree/master/src/main/java/generaloss/resourceflow/stream/BinaryInputStream.java) вместо массива для более удобного считывания данных.
+##### [`TCPConnectionFactory`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPConnectionFactory.java)
 
----
-Интерфейс [TCPCloseable](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPCloseable.java):
+Интерфейс для создания соединений:
 ``` java
-void close(TCPConnection connection, String message)
+TCPConnection create(  
+    SocketChannel channel,  
+    SelectionKey selectionKey,  
+    TCPCloseable onClose  
+);
 ```
 
 ---
-Интерфейс [TCPErrorHandler](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPErrorHandler.java):
+## Listener-Интерфейсы
+Используются для обработки событий соединения.
+
+##### [`TCPReceiver`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPReceiver.java)
 ``` java
-void error(TCPConnection connection, String source, Exception exception)
+void receive(TCPConnection connection, byte[] byteArray)
 ```
-Используется для обработки пользовательских ошибок.
+Получает данные в виде массива байтов.
 
 ---
-# TCPClient
-
-Класс [TCPClient](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPClient.java) содержит следующие методы:
-
+##### [`TCPReceiverStream`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPReceiverStream.java)
 ``` java
+void receive(TCPConnection connection, BinaryInputStream inStream)
+```
+Предоставляет поток [BinaryInputStream](https://github.com/generaloss/resource-flow/tree/master/src/main/java/generaloss/resourceflow/stream/BinaryInputStream.java) для чтения (из библиотеки [Resource-Flow](https://github.com/generaloss/resource-flow.git)).
+
+---
+##### [`TCPCloseable`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPCloseable.java)
+``` java
+void close(TCPConnection connection, TCPCloseReason reason, Exception e)
+```
+Вызывается при закрытии соединения.
+
+---
+##### [`TCPErrorHandler`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorHandler.java)
+``` java
+void error(TCPConnection connection, TCPErrorSource source, Throwable throwable)
+```
+Обрабатывает ошибки в пользовательских коллбеках.
+
+---
+##### [`TCPCloseReason`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPCloseReason.java)
+Перечисление с причинами закрытия соединения:
+
+| Значение                   | Сообщение                           | Исключение |
+| -------------------------- | ----------------------------------- | :--------: |
+| CLOSE_CONNECTION           | Connection closed                   |     -      |
+| CLOSE_CLIENT               | Client closed                       |     -      |
+| CLOSE_SERVER               | Server closed                       |     -      |
+| CLOSE_BY_OTHER_SIDE        | Connection closed by the other side |     -      |
+| PACKET_SIZE_LIMIT_EXCEEDED | Packet size limit exceeded          |     -      |
+| INVALID_PACKET_SIZE        | Invalid packet size                 |     -      |
+| INTERNAL_ERROR             | Internal error occurred             |     +      |
+
+---
+##### [`TCPErrorSource`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorSource.java)
+Перечисление с источниками пользовательских ошибок:
+
+| Значения             |
+| -------------------- |
+| CONNECT_CALLBACK<br> |
+| DISCONNECT_CALLBACK  |
+| RECEIVE_CALLBACK     |
+| ERROR_CALLBACK       |
+
+---
+## `TCPClient`
+
+Класс [`TCPClient`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPClient.java) - для инициации подключения:
+``` java
+TCPClient()
+TCPClient(TCPConnectionOptionsHolder initialOptions)
+
 TCPConnection connection()
+TCPConnectionOptions options()
+CipherPair ciphers()
 
-// установленный тип подключения применится при следующем вызове connect()
+// установленный тип применится при следующем подключении
 TCPClient setConnectionType(Class<?> tcpConnectionClass)
 TCPClient setConnectionType(TCPConnectionType connectionType)
 
+TCPConnectionOptionsHolder getInitialOptions()
+TCPClient setInitialOptions(TCPConnectionOptionsHolder initialOptions)
+
 TCPClient setOnConnect(Consumer<TCPConnection> onConnect)
-TCPClient setOnDisconnect(TCPCloseable onDisconnect)
+TCPClient setOnDisconnect(TCPCloseable onClose)
 TCPClient setOnReceive(TCPReceiver onReceive)
 TCPClient setOnReceiveStream(TCPReceiverStream onReceive)
 TCPClient setOnError(TCPErrorHandler onError)
 
-TCPClient connect(SocketAddress socketAddress, long timeoutMillis)
-TCPClient connect(SocketAddress socketAddress)
-TCPClient connect(String host, int port, long timeoutMillis)
-TCPClient connect(String host, int port)
+TCPClient connect(SocketAddress socketAddress, long timeoutMillis) throws IOException, TimeoutException
+TCPClient connect(SocketAddress socketAddress) throws IOException, TimeoutException
+TCPClient connect(String hostname, int port, long timeoutMillis) throws IOException, TimeoutException
+TCPClient connect(String hostname, int port) throws IOException, TimeoutException
 
 boolean isConnected()
 boolean isClosed()
+TCPClient close()
 
-TCPClient disconnect()
+TCPClient setEncryptCipher(Cipher encryptCipher)
+TCPClient setDecryptCipher(Cipher decryptCipher)
+TCPClient setCiphers(Cipher encryptCipher, Cipher decryptCipher)
 
-TCPClient encryptOutput(Cipher encryptCipher)
-TCPClient encryptInput(Cipher decryptCipher)
-TCPClient encrypt(Cipher encryptCipher, Cipher decryptCipher)
-
-boolean send(byte[] bytes)
+boolean send(byte[] byteArray)
+boolean send(ByteBuffer buffer)
+boolean send(String string)
 boolean send(BinaryStreamWriter streamWriter)
 boolean send(NetPacket<?> packet)
 ```
 
 ---
-# TCPServer
+# `TCPServer`
 
-Класс [TCPServer](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPServer.java) содержит следующие методы:
-
+Класс [`TCPServer`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPServer.java) - для ожидания входящих подключений:
 ``` java
+TCPServer()
+TCPServer(TCPConnectionOptionsHolder initialOptions)
+
+TCPServer setConnectionType(Class<?> tcpConnectionClass)
+TCPServer setConnectionType(TCPConnectionType connectionType)
+
+// установленный тип применится к следующим подключениям
 TCPServer setConnectionType(Class<?> tcpConnectionClass)
 TCPServer setConnectionType(TCPConnectionType connectionType)
 
 TCPServer setOnConnect(Consumer<TCPConnection> onConnect)
-TCPServer setOnDisconnect(TCPCloseable onDisconnect)
+TCPServer setOnDisconnect(TCPCloseable onClose)
 TCPServer setOnReceive(TCPReceiver onReceive)
 TCPServer setOnReceiveStream(TCPReceiverStream onReceive)
 TCPServer setOnError(TCPErrorHandler onError)
 
-TCPServer run(InetAddress address, int... ports)
-TCPServer run(String hostname, int... ports)
-TCPServer run(int... ports)
+TCPServer run(InetAddress address, int... ports) throws IOException
+TCPServer run(String hostname, int... ports) throws IOException
+TCPServer run(int... ports) throws IOException
 
 Collection<TCPConnection> getConnections()
 
 boolean isRunning()
 boolean isClosed()
-
 TCPServer close()
 
-boolean broadcast(byte[] bytes)
-boolean broadcast(TCPConnection except, byte[] bytes)
-boolean broadcast(NetPacket<?> packet)
-boolean broadcast(TCPConnection except, NetPacket<?> packet)
-boolean broadcast(DataStreamWriter streamWriter)
-boolean broadcast(TCPConnection except, DataStreamWriter streamWriter)
+// возвращает количество неудачных отправок
+int broadcast(byte[] byteArray)
+int broadcast(TCPConnection except, byte[] byteArray)
+
+int broadcast(ByteBuffer buffer)
+int broadcast(TCPConnection except, ByteBuffer buffer)
+
+int broadcast(String string)
+int broadcast(TCPConnection except, String string)
+
+int broadcast(BinaryStreamWriter streamWriter)
+int broadcast(TCPConnection except, BinaryStreamWriter streamWriter)
+
+int broadcast(NetPacket<?> packet)
+int broadcast(TCPConnection except, NetPacket<?> packet)
 ```
 
 ---
-# TCPSocketOptions
+## [`CipherPair`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/CipherPair.java)
 
-Класс [TCPSocketOptions](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/TCPSocketOptions.java) содержит следующие методы:
-
+Обертка над двумя `Cipher` для шифрования/дешифрования:
 ``` java
-Socket socket()
+// сеттеры и геттеры для Cipher'ов
+Cipher getEncryptCipher()
+void setEncryptCipher(Cipher encryptCipher)
 
-boolean getTcpNoDelay()
-TCPOptions setTcpNoDelay(boolean on) // отключить алгоритм Нагла (только для клиентских сокетов)
+Cipher getDecryptCipher()
+void setDecryptCipher(Cipher decryptCipher)
 
-int getSoLinger()
-TCPOptions setSoLinger(boolean on, int linger) // задержать закрытие сокета, если присутствуют данные 
+void setCiphers(Cipher encryptCipher, Cipher decryptCipher)
 
-boolean getKeepAlive() 
-TCPOptions setKeepAlive(boolean on) // включите функцию поддержки соединения для сокетов
+// возвращает те же данные если соотв. Cipher является null 
+byte[] encrypt(byte[] byteArray)
+byte[] decrypt(byte[] byteArray)
 
-int getSendBufferSize()
-TCPOptions setSendBufferSize(int size) // задать ориентир размера базовых буферов для исходящего сетевого ввода/вывода
+int getEncryptedSize(int inputSize)
+int getDecryptedSize(int inputSize)
+```
 
-int getReceiveBufferSize()
-TCPOptions setReceiveBufferSize(int size) // задать размер буфера, фактически используемого платформой при приеме данных на этот сокет
 
-int getTrafficClass()
-TCPOptions setTrafficClass(int typeOfService) // малая_стоимость (0x02) | надежность (0x04) | пропускная_способность (0x08) | низкая_задержка (0x10)
+---
+## Опции соединений
 
-boolean getReuseAddress()
-TCPOptions setReuseAddress(boolean on) // включить повторное использование адреса для сокета
+#### [`TCPConnectionOptionsHolder`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/TCPConnectionOptionsHolder.java)
 
-boolean getOOBInline()
-TCPOptions setOOBInline(boolean on) // включение поточного приема срочных данных TCP
+Хранит конфигурацию TCP-соединений, применяется при создании нового соединения. 
+Поля, с значениями `null` игнорируются.
+``` java
+TCPConnectionOptionsHolder(Socket socket)
+
+// максимальный размер пакета данных при чтении
+int getMaxPacketSizeRead()
+TCPConnectionOptionsHolder setMaxPacketSizeRead(int maxPacketSizeRead)
+
+// максимальный размер пакета данных при отправлении
+int getMaxPacketSizeWrite()
+TCPConnectionOptionsHolder setMaxPacketSizeWrite(int maxPacketSizeWrite)
+
+// устанавливает максимальный размер пакета для read и для write одновременно
+TCPConnectionOptionsHolder setMaxPacketSize(int maxPacketSize)
+
+// закрыватие соединения при получении слишком большого пакета, иначе - отбросить лишние данные
+boolean isCloseOnPacketLimit()
+TCPConnectionOptionsHolder setCloseOnPacketLimit(boolean closeOnPacketLimit)
+
+// скопировать опции, указанные выше, в TCPConnectionOptions (метод используется автоматически)
+void copyTo(TCPConnectionOptions options)
+
+String toString()
+
+// другие опции из SocketOptionsHolder...
+```
+Наследует [`SocketOptionsHolder`](#SocketOptionsHolder).
+
+---
+#### [`SocketOptionsHolder`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/SocketOptionsHolder.java)
+
+Содержит настройки уровня `Socket`:
+``` java
+SocketOptionsHolder(Socket socket)
+
+Socket getSocket()
+
+Boolean isTcpNoDelay()
+SocketOptionsHolder setTcpNoDelay(Boolean tcpNoDelay) // отключить/включить алгоритм Нагла (только для клиентских сокетов)
+
+Boolean isTcpQuickAck()
+SocketOptionsHolder setTcpQuickAck(Boolean tcpQuickAck)
+
+Integer getTcpKeepIdle()
+SocketOptionsHolder setTcpKeepIdle(Integer tcpKeepIdle)
+
+Integer getTcpKeepInterval()
+SocketOptionsHolder setTcpKeepInterval(Integer tcpKeepInterval)
+
+Integer getTcpKeepCount()
+SocketOptionsHolder setTcpKeepCount(Integer tcpKeepCount)
+
+Integer getTrafficClass()
+SocketOptionsHolder setTrafficClass(Integer trafficClass) // малая_стоимость (0x02) | надежность (0x04) | пропускная_способность (0x08) | низкая_задержка (0x10)
+
+Boolean isOOBInline()
+SocketOptionsHolder setOOBInline(Boolean oobInline) // включение/отключение поточного приема срочных данных TCP
+
+Boolean isKeepAlive() 
+SocketOptionsHolder setKeepAlive(Boolean keepAlive) // включенине/отключенине функции поддержки соединения
+
+Boolean isReuseAddress()
+SocketOptionsHolder setReuseAddress(Boolean reuseAddress) // включить повторное использование адреса для сокета
+
+Boolean isReusePort()
+SocketOptionsHolder setReusePort(Boolean reusePort)
+
+Integer getReceiveBufferSize()
+SocketOptionsHolder setReceiveBufferSize(Integer receiveBufferSize) // задать размер буфера, фактически используемого платформой при приеме данных на этот сокет
+
+Integer getSendBufferSize()
+SocketOptionsHolder setSendBufferSize(Integer sendBufferSize) // задать ориентир размера базовых буферов для исходящего сетевого ввода/вывода
+
+Integer getLinger()
+SocketOptionsHolder setSoLinger(Integer linger) // задержать закрытие сокета, если присутствуют данные 
+
+// применить non-null опции к channel (методы используются автоматически) 
+void applyPreConnect(SocketChannel channel)
+void applyPostConnect(SocketChannel channel)
+void applyServerPreBind(ServerSocketChannel channel)
 
 String toString()
 ```
+
+---
+#### [`TCPConnectionOptions`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/TCPConnectionOptions.java)
+
+Рабочие (примененные) настройки соединения.
+``` java
+TCPConnectionOptions(Socket socket)
+
+int getMaxPacketSizeRead()
+TCPConnectionOptions setMaxPacketSizeRead(int maxPacketSizeRead)
+
+int getMaxPacketSizeWrite()
+TCPConnectionOptions setMaxPacketSizeWrite(int maxPacketSizeWrite)
+
+TCPConnectionOptions setMaxPacketSize(int maxPacketSize)
+
+boolean isCloseOnPacketLimit()
+TCPConnectionOptions setCloseOnPacketLimit(boolean closeOnPacketLimit)
+
+String toString()
+
+// другие методы из SocketOptions...
+```
+Наследует [`SocketOptions`](#SocketOptions).
+
+---
+#### [`SocketOptions`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/options/SocketOptions.java)
+
+Рабочие настройки для `Socket`:
+``` java
+SocketOptions(Socket socket)
+
+Socket getSocket()
+
+Boolean isTcpNoDelay()
+SocketOptions setTcpNoDelay(Boolean tcpNoDelay)
+
+Boolean isTcpQuickAck()
+SocketOptions setTcpQuickAck(Boolean tcpQuickAck)
+
+Integer getTcpKeepIdle()
+SocketOptions setTcpKeepIdle(Integer tcpKeepIdle)
+
+Integer getTcpKeepInterval()
+SocketOptions setTcpKeepInterval(Integer tcpKeepInterval)
+
+Integer getTcpKeepCount()
+SocketOptions setTcpKeepCount(Integer tcpKeepCount)
+
+Integer getTrafficClass()
+SocketOptions setTrafficClass(Integer trafficClass)
+
+Boolean isOOBInline()
+SocketOptions setOOBInline(Boolean oobInline)
+
+Boolean isKeepAlive() 
+SocketOptions setKeepAlive(Boolean keepAlive)
+
+Boolean isReuseAddress()
+SocketOptions setReuseAddress(Boolean reuseAddress)
+
+Boolean isReusePort()
+SocketOptions setReusePort(Boolean reusePort)
+
+Integer getReceiveBufferSize()
+SocketOptions setReceiveBufferSize(Integer receiveBufferSize)
+
+Integer getSendBufferSize()
+SocketOptions setSendBufferSize(Integer sendBufferSize)
+
+Integer getLinger()
+SocketOptions setSoLinger(boolean on, int linger)
+
+String toString()
+```
+
+---
