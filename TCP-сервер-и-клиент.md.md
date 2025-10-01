@@ -315,7 +315,7 @@ SocketOptionsHolder(Socket socket)
 Socket getSocket()
 
 Boolean isTcpNoDelay()
-SocketOptionsHolder setTcpNoDelay(Boolean tcpNoDelay) // отключить/включить алгоритм Нагла (только для клиентских сокетов)
+SocketOptionsHolder setTcpNoDelay(Boolean tcpNoDelay) // отключить/включить алгоритм Нагла
 
 Boolean isTcpQuickAck()
 SocketOptionsHolder setTcpQuickAck(Boolean tcpQuickAck)
