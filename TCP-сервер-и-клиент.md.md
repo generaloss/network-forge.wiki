@@ -149,7 +149,7 @@ void error(TCPConnection connection, TCPErrorSource source, Throwable throwable)
 ## [`TCPErrorSource`](https://github.com/generaloss/network-forge/tree/master/src/main/java/generaloss/networkforge/tcp/listener/TCPErrorSource.java)
 Перечисление с источниками пользовательских ошибок:
 
-| Значения             |
+| Значение             |
 | -------------------- |
 | CONNECT_CALLBACK<br> |
 | DISCONNECT_CALLBACK  |
