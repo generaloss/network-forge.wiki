@@ -74,18 +74,20 @@ Annotation for assigning a packet ID.
 
 Factory for creating new packet instances.
 
-Usually not needed directly — `NetPacketDispatcher` generates it automatically via reflection when registering a packet class.
+Usually not needed directly — `PacketDispatcher` generates it automatically via reflection when registering a packet class.
 
 ---
-### `NetPacketDispatcher`
+### `PacketDispatcher`
 
 The main packet manager. It does three things:
 	
 1. **Registers packets** (`register(...)`).
     
 2. **Reads a packet from a byte array** (`readPacket(...)`).
+
+3. *If disabled directHanling pulls packet into queue. Processes directly in readPacket() by default*
     
-3. **Processes the packet queue** (`handlePackets()`).
+4. **Processes the packet queue** (`handlePackets()`).
 
 ---
 ## Step-by-step workflow
@@ -94,7 +96,7 @@ The main packet manager. It does three things:
     
 2. The first `short` in the array is the `packetID`.
     
-3. `NetPacketDispatcher` finds the factory for that ID.
+3. `PacketDispatcher` finds the factory for that ID.
     
 4. A new packet instance is created, and `read()` is called.
     
@@ -122,7 +124,7 @@ See `ChatMessagePacket` above.
 ### 3. Packet Registration
 
 ``` java
-NetPacketDispatcher dispatcher = new NetPacketDispatcher();
+PacketDispatcher dispatcher = new PacketDispatcher();
 
 // register with auto-generated factory
 dispatcher.register(ChatMessagePacket.class);
@@ -187,6 +189,6 @@ dispatcher.register(
 
 - `NetPacket` = data unit + logic.
     
-- `NetPacketDispatcher` = registration, reading, and processing
+- `PacketDispatcher` = registration, reading, and processing
     
 - The code becomes cleaner, more maintainable, and extensible.
