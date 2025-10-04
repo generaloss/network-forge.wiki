@@ -153,7 +153,7 @@ ChatHandler chatHandler = new ChatHandler() {
 
 // assume bytes came from TCP
 dispatcher.readPacket(receivedBytes, chatHandler);
-// then process the queue (if `directHandling` enabled)
+// then process the queue (if directHandling disabled)
 dispatcher.handlePackets();
 ```
 
