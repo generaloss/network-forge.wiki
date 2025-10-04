@@ -85,7 +85,7 @@ The main packet manager. It does three things:
     
 2. **Reads a packet from a byte array** (`readPacket(...)`).
 
-3. *With `directHandling` `true` packets are processed immediately in `readPacket`, otherwise they are queued for processing.
+3. *With `directHandling` `true` packets are processed immediately in `readPacket`, otherwise they are queued for processing.*
     
 4. **Processes the packet queue** (`handlePackets()`).
 
