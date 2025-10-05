@@ -83,9 +83,9 @@ The main packet manager. It does three things:
 	
 1. **Registers packets** (`register(...)`).
     
-2. **Reads a packet from a byte array** (`readPacket(...)`).
+2. **Reads a packet from a byte array** (`dispatch(...)`).
 
-3. *With enabled `directHandling` packet is immediately* **processed** *in `readPacket`, otherwise it is queued for processing.*
+3. *With enabled `directHandling` packet is immediately* **processed** *in `dispatch(...)`, otherwise it is queued for processing.*
     
 4. **Processes the packet queue** (`handlePackets()`).
 
@@ -152,7 +152,7 @@ ChatHandler chatHandler = new ChatHandler() {
 };
 
 // assume bytes came from TCP
-dispatcher.readPacket(receivedBytes, chatHandler);
+dispatcher.dispatch(receivedBytes, chatHandler);
 // then process the queue (if directHandling disabled)
 dispatcher.handlePackets();
 ```
@@ -181,8 +181,6 @@ dispatcher.register(
 - **Performance:** packets are queued and processed asynchronously. You can call `dispatcher.handlePackets()` inside your game/main loop.
     
 - **Thread safety:** uses `ConcurrentHashMap` and `ConcurrentLinkedQueue`, so packets can be processed across multiple receive threads.
-    
-- **Errors:** if a packet with an unknown ID arrives, `readPacket` returns `false` (packet ignored).
 
 ---
 ## Summary
