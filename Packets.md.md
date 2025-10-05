@@ -126,10 +126,12 @@ See `ChatMessagePacket` above.
 ``` java
 PacketDispatcher dispatcher = new PacketDispatcher();
 
-// register with auto-generated factory
-dispatcher.register(ChatMessagePacket.class);
 // register with a manual factory
 dispatcher.register(ChatMessagePacket.class, ChatMessagePacket::new);
+// register with auto-generated factory
+dispatcher.register(ChatMessagePacket.class);
+// register a group of packets with auto-generated factories
+dispatcher.registerAll(FirstPacket.class, SecondPacket.class, ...);
 ```
 
 ### 4. Sending
