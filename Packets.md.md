@@ -169,7 +169,7 @@ Got: Hello, world!
 You can register multiple packets at once:
 
 ``` java
-dispatcher.register(
+dispatcher.registerAll(
     ChatMessagePacket.class,
     PlayerJoinPacket.class,
     PlayerLeavePacket.class
