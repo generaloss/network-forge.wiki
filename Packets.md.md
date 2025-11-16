@@ -164,6 +164,20 @@ Output:
 Got: Hello, world!
 ```
 
+> [!TIP]
+> If you need to select a packet handler dynamically based on the packet's contents, you can provide a custom handler-selector function to the dispatch method:
+``` java
+NetPacketFunction<Object> handlerFunction = (packet) -> {
+    switch(packet.getPacketID()) {
+        case 1: return specialHandler;
+        case 2: return secondaryHandler;
+        default: return defaultHandler;
+    }
+};
+
+dispatcher.dispatch(receivedBytes, handlerFunction);
+```
+
 ## Handling Multiple Packets
 
 You can register multiple packets at once:
